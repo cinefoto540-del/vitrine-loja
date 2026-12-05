@@ -1,0 +1,1980 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="color-scheme" content="dark">
+<title>Vitrine Online</title>
+<style>
+  :root {
+    --primary: #ec4899;
+    --primary-hover: #db2777;
+    --success: #22c55e;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --whatsapp: #25D366;
+    --bg: #0f172a;
+    --card: #1e293b;
+    --surface: #0f172a;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --border: #334155;
+  }
+
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 100px; }
+
+  header {
+    background: #1e293b; padding: 12px 14px;
+    display: flex; justify-content: space-between; align-items: center;
+    position: sticky; top: 0; z-index: 100; border-bottom: 1px solid var(--border);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.4); gap: 8px;
+  }
+  .store-brand h1 { margin: 0; font-size: 1.12rem; color: #f472b6; line-height: 1.2; }
+  .store-sub { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+
+  .admin-trigger {
+    background: #334155; border: 1px solid #475569; color: var(--text);
+    padding: 8px 10px; border-radius: 10px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .container { max-width: 720px; margin: 0 auto; padding: 14px; }
+
+  .search-box {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px; margin-bottom: 14px;
+  }
+  .search-input {
+    width: 100%; padding: 12px 14px; border: 1px solid #475569; border-radius: 10px;
+    background: var(--surface); color: var(--text); font-size: 1rem;
+  }
+  .search-input:focus { outline: 2px solid var(--primary); border-color: transparent; }
+
+  .cat-bar { display: flex; gap: 6px; overflow-x: auto; padding-top: 10px; scrollbar-width: none; }
+  .cat-bar::-webkit-scrollbar { display: none; }
+  .cat-chip {
+    background: #0f172a; border: 1px solid var(--border); color: var(--muted);
+    padding: 6px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 700;
+    cursor: pointer; white-space: nowrap;
+  }
+  .cat-chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+  .products-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;
+  }
+  @media (min-width: 560px) {
+    .products-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  .prod-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    overflow: hidden; display: flex; flex-direction: column;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.25);
+  }
+  .prod-img-wrap {
+    position: relative; width: 100%; aspect-ratio: 1 / 1;
+    background: #0f172a; display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .prod-img-wrap img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+  .prod-placeholder { font-size: 2.6rem; opacity: 0.65; }
+
+  .code-badge {
+    position: absolute; top: 8px; left: 8px;
+    background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(244, 114, 182, 0.55);
+    color: #f9a8d4; font-size: 0.72rem; font-weight: 800;
+    padding: 3px 7px; border-radius: 6px; letter-spacing: 0.3px;
+  }
+  .brand-pill {
+    display: inline-block; font-size: 0.68rem; font-weight: 800;
+    background: rgba(236, 72, 153, 0.16); color: #f9a8d4;
+    border: 1px solid rgba(236, 72, 153, 0.35); border-radius: 6px;
+    padding: 2px 6px; margin-bottom: 4px;
+  }
+  .stock-badge {
+    position: absolute; bottom: 8px; right: 8px;
+    background: rgba(15, 23, 42, 0.88); color: #86efac;
+    font-size: 0.7rem; font-weight: 700; padding: 2px 7px; border-radius: 6px;
+  }
+  .stock-badge.low { color: #fcd34d; }
+  .stock-badge.out { background: rgba(239, 68, 68, 0.9); color: #fff; }
+
+  .prod-body {
+    padding: 10px; display: flex; flex-direction: column; flex: 1; justify-content: space-between;
+  }
+  .prod-cat { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+  .prod-name {
+    font-size: 0.92rem; font-weight: 700; color: #fff; margin: 3px 0 6px;
+    line-height: 1.25;
+  }
+  .prod-price { font-size: 1.08rem; font-weight: 800; color: #f472b6; margin-bottom: 8px; }
+
+  .btn {
+    width: 100%; padding: 11px; border: none; border-radius: 10px;
+    font-size: 0.9rem; font-weight: 700; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    text-decoration: none;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:disabled { background: #334155; color: #64748b; cursor: not-allowed; }
+  .btn-success { background: var(--success); color: #052e16; }
+  .btn-warning { background: var(--warning); color: #451a03; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-whatsapp { background: var(--whatsapp); color: #052e16; font-size: 1rem; padding: 14px; }
+  .btn-outline { background: #0f172a; color: var(--text); border: 1px solid var(--border); }
+  .btn-sm { padding: 7px 10px; font-size: 0.8rem; width: auto; }
+
+  .bag-bar {
+    position: fixed; bottom: 12px; left: 12px; right: 12px; max-width: 696px; margin: 0 auto;
+    background: linear-gradient(135deg, #ec4899, #db2777); color: #fff;
+    padding: 14px 18px; border-radius: 14px; z-index: 150;
+    display: flex; justify-content: space-between; align-items: center;
+    box-shadow: 0 8px 20px rgba(236, 72, 153, 0.45); cursor: pointer; font-weight: 800;
+  }
+
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 16px; margin-bottom: 14px;
+  }
+  .summary-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px;
+  }
+  .summary-box {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px; text-align: center;
+  }
+  .summary-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+  .summary-val { font-size: 1rem; font-weight: 800; color: #f472b6; margin-top: 3px; }
+  .summary-val.green { color: var(--success); }
+
+  .order-brand-group {
+    background: #0f172a; border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px; margin: 8px 0;
+  }
+  .order-brand-header {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.82rem; font-weight: 800; color: #f9a8d4;
+    padding-bottom: 6px; margin-bottom: 6px; border-bottom: 1px dashed #334155;
+  }
+  .order-item-row {
+    font-size: 0.86rem; padding: 4px 0; border-bottom: 1px solid rgba(51, 65, 85, 0.45);
+  }
+  .order-item-row:last-child { border-bottom: none; }
+  .order-item-sub {
+    font-size: 0.8rem; color: #cbd5e1; padding-left: 14px; margin-top: 2px;
+  }
+
+  label { display: block; font-size: 0.84rem; font-weight: 600; color: var(--muted); margin: 10px 0 4px; }
+  input, select, textarea {
+    width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 9px;
+    background: var(--surface); color: var(--text); font-size: 0.98rem;
+  }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--primary); border-color: transparent; }
+
+  .row { display: flex; gap: 10px; }
+  .row > div { flex: 1; }
+
+  .bag-item {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 10px 0; border-bottom: 1px solid var(--border);
+  }
+  .bag-total-box {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);
+    font-size: 1.15rem; font-weight: 800;
+  }
+  .qty-controls { display: flex; align-items: center; gap: 6px; }
+  .qty-btn {
+    width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--border);
+    background: #0f172a; color: #fff; font-weight: 800; cursor: pointer;
+  }
+
+  .admin-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px; }
+  .tab-btn {
+    background: var(--card); border: 1px solid var(--border); color: var(--muted);
+    padding: 9px 6px; border-radius: 10px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+  }
+  .tab-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+  .stock-controls { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+  .maps-link {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: rgba(59, 130, 246, 0.16); border: 1px solid rgba(59, 130, 246, 0.4);
+    color: #93c5fd; padding: 4px 8px; border-radius: 6px; font-size: 0.78rem;
+    font-weight: 700; text-decoration: none; margin-top: 4px;
+  }
+
+  .list-item-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px;
+    background: var(--surface); margin-top: 6px;
+  }
+  .mini-actions { display: flex; gap: 4px; align-items: center; }
+
+  .hidden { display: none !important; }
+
+  #printOrdersArea { display: none; }
+  @media print {
+    body { background: #fff !important; color: #000 !important; padding: 0 !important; }
+    header, .container, .bag-bar { display: none !important; }
+    #printOrdersArea {
+      display: block !important; background: #fff; color: #000;
+      padding: 20px; font-family: Arial, sans-serif; font-size: 13px;
+    }
+    #printOrdersArea h2 { margin: 0 0 6px; border-bottom: 2px solid #000; padding-bottom: 6px; }
+    #printOrdersArea .brand-block { margin-top: 18px; page-break-inside: avoid; }
+    #printOrdersArea .brand-title {
+      background: #f1f5f9; border-left: 4px solid #000; padding: 6px 10px;
+      font-size: 15px; font-weight: 700; margin-bottom: 8px;
+    }
+    #printOrdersArea table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+    #printOrdersArea th, #printOrdersArea td { border: 1px solid #94a3b8; padding: 6px 8px; text-align: left; color: #000; }
+    #printOrdersArea .order-client-box {
+      border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 10px; margin-bottom: 8px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="store-brand">
+    <h1 id="headerStoreName">✨ Vitrine Cosméticos</h1>
+    <div class="store-sub" id="headerStoreSub">Busque pelo código da revista ou nome</div>
+  </div>
+  <button class="admin-trigger" onclick="abrirOuAlternarAdmin()" id="btnToggleAdmin">⚙️ Admin</button>
+</header>
+
+<div class="container">
+
+  <!-- ==========================================
+       ÁREA DA CLIENTE: VITRINE
+       ========================================== -->
+  <div id="view-vitrine">
+    <div class="search-box">
+      <input
+        type="text"
+        id="buscaVitrine"
+        class="search-input"
+        placeholder="🔍 Digite o CÓDIGO, marca ou nome do produto..."
+        oninput="renderVitrine()"
+      >
+      <div class="cat-bar" id="barraCategorias"></div>
+    </div>
+
+    <div id="gradeProdutos" class="products-grid"></div>
+  </div>
+
+  <!-- ==========================================
+       ÁREA DA CLIENTE: SACOLA E CHECKOUT
+       ========================================== -->
+  <div id="view-sacola" class="hidden">
+    <button class="btn btn-outline btn-sm" style="margin-bottom:12px;" onclick="mostrarVitrine()">⬅️ Continuar Comprando</button>
+
+    <div class="card">
+      <h3 style="margin-top:0;">🛍️ Sua Sacola</h3>
+      <div id="listaSacola"></div>
+      <div class="bag-total-box">
+        <span>Total do Pedido (<span id="qtdItensSacola">0</span> itens):</span>
+        <span id="totalSacola" style="color:#f472b6;">R$ 0,00</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;">📍 Seus Dados para Entrega</h3>
+      <p style="font-size:0.82rem; color:var(--muted); margin-top:0;">Preencha uma vez e seus dados ficam salvos para os próximos pedidos.</p>
+
+      <label>Seu Nome Completo *</label>
+      <input type="text" id="cliNome" placeholder="Ex: Ana Paula Silva">
+
+      <label>Seu WhatsApp *</label>
+      <input type="tel" id="cliTelefone" placeholder="Ex: 34999998888">
+
+      <label>Endereço Completo de Entrega *</label>
+      <input type="text" id="cliEndereco" placeholder="Rua, número, bairro, complemento">
+
+      <label>Forma de Pagamento</label>
+      <select id="cliPagamento">
+        <option value="Pix">Pix</option>
+        <option value="Dinheiro">Dinheiro</option>
+        <option value="Cartão na Entrega">Cartão na Entrega</option>
+      </select>
+
+      <label>Observação (Opcional)</label>
+      <input type="text" id="cliObs" placeholder="Ex: Embrulhar para presente, troco para R$ 100...">
+
+      <button class="btn btn-whatsapp" style="margin-top:16px;" id="btnFinalizarPedido" onclick="finalizarPedidoCliente()">
+        📲 Finalizar e Enviar no WhatsApp
+      </button>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       LOGIN ADMIN
+       ========================================== -->
+  <div id="view-admin-login" class="hidden">
+    <button class="btn btn-outline btn-sm" style="margin-bottom:12px;" onclick="mostrarVitrine()">⬅️ Voltar à Vitrine</button>
+    <div class="card">
+      <h3 style="margin-top:0;">🔐 Acesso da Revendedora</h3>
+      <label>Digite a Senha do Painel</label>
+      <input type="password" id="inputSenhaAdmin" placeholder="Senha (padrão inicial: 1234)" onkeydown="if(event.key==='Enter') entrarAdmin()">
+      <button class="btn btn-primary" style="margin-top:12px;" onclick="entrarAdmin()">Entrar no Painel</button>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       PAINEL ADMIN DA REVENDEDORA
+       ========================================== -->
+  <div id="view-admin" class="hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <button class="btn btn-outline btn-sm" onclick="mostrarVitrine()">👀 Ver Vitrine</button>
+      <button class="btn btn-outline btn-sm" style="color:var(--danger);" onclick="sairAdmin()">Sair</button>
+    </div>
+
+    <div class="admin-tabs">
+      <button class="tab-btn active" id="tab-pedidos" onclick="mudarAbaAdmin('pedidos')">📦 Pedidos (<span id="badgePedidos">0</span>)</button>
+      <button class="tab-btn" id="tab-estoque" onclick="mudarAbaAdmin('estoque')">💄 Estoque</button>
+      <button class="tab-btn" id="tab-clientes" onclick="mudarAbaAdmin('clientes')">👥 Clientes</button>
+      <button class="tab-btn" id="tab-config" onclick="mudarAbaAdmin('config')">⚙️ Loja</button>
+    </div>
+
+    <!-- ABA 1: PEDIDOS SEPARADOS POR MARCA E IMPRESSÃO -->
+    <div id="admin-sec-pedidos">
+      <div class="card">
+        <h3 style="margin-top:0;">📦 Pedidos por Marca / Fornecedor</h3>
+        <p style="font-size:0.82rem; color:var(--muted); margin-top:0;">Separe pedidos por marca e imprima a relação de códigos e valores.</p>
+
+        <div class="cat-bar" id="barraFiltroMarcaPedidos" style="padding-top:2px; padding-bottom:10px;"></div>
+
+        <div class="summary-grid" id="resumoPedidosAdmin">
+          <div class="summary-box">
+            <div class="summary-label">Pedidos</div>
+            <div class="summary-val" id="resQtdPedidos">0</div>
+          </div>
+          <div class="summary-box">
+            <div class="summary-label">Itens</div>
+            <div class="summary-val" id="resQtdItens">0</div>
+          </div>
+          <div class="summary-box">
+            <div class="summary-label">Valor Total</div>
+            <div class="summary-val green" id="resValorTotal">R$ 0,00</div>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" style="margin-top:12px;" onclick="imprimirPedidosPorMarca()">
+          🖨️ Imprimir Pedidos / Códigos (<span id="labelMarcaImpressao">Todas</span>)
+        </button>
+      </div>
+
+      <div id="listaPedidosAdmin"></div>
+    </div>
+
+    <!-- ABA 2: PRODUTOS, ESTOQUE E IMPORTAÇÃO EM LOTE -->
+    <div id="admin-sec-estoque" class="hidden">
+      <div class="card">
+        <h3 id="tituloFormProd" style="margin-top:0;">➕ Cadastrar Mercadoria</h3>
+        <input type="hidden" id="prodEditId">
+
+        <div class="row">
+          <div>
+            <label id="lblProdCodigo">Código / Ref. do Produto *</label>
+            <input type="text" id="prodCodigo" placeholder="Ex: 54321">
+          </div>
+          <div>
+            <label>Estoque Atual *</label>
+            <input type="number" id="prodEstoque" value="1" min="0">
+          </div>
+        </div>
+
+        <label id="lblProdNome">Nome da Mercadoria *</label>
+        <input type="text" id="prodNome" placeholder="Ex: Perfume Kaiak Masculino 100ml">
+
+        <div class="row">
+          <div>
+            <label>Marca / Linha / Fornecedor *</label>
+            <select id="prodMarca"></select>
+          </div>
+          <div>
+            <label>Preço (R$) *</label>
+            <input type="number" id="prodPreco" step="0.01" min="0" placeholder="0.00">
+          </div>
+        </div>
+
+        <label>Categoria na Vitrine</label>
+        <input type="text" id="prodCat" list="datalistCategoriasVitrine" placeholder="Escolha ou digite uma categoria">
+        <datalist id="datalistCategoriasVitrine"></datalist>
+
+        <label>Link da Foto (Opcional — aparece na vitrine)</label>
+        <input type="url" id="prodFoto" placeholder="https://... (cole o link da imagem do produto)">
+
+        <div class="row" style="margin-top:12px;">
+          <button class="btn btn-outline" onclick="limparFormProduto()">Limpar</button>
+          <button class="btn btn-success" onclick="salvarProduto()">💾 Salvar Produto</button>
+        </div>
+
+        <button class="btn btn-warning" style="margin-top:12px;" onclick="toggleImportarLote()">
+          📥 Importar Vários Produtos (Lista / Catálogo)
+        </button>
+      </div>
+
+      <!-- CAIXA DE IMPORTAÇÃO EM LOTE -->
+      <div id="boxImportarLote" class="card hidden">
+        <h4 style="margin-top:0;">📥 Importar Lista de Produtos</h4>
+        <p style="font-size:0.82rem; color:var(--muted); margin-top:0;">
+          Cole 1 produto por linha no formato:<br>
+          <strong>CÓDIGO ; NOME ; MARCA ; PREÇO ; ESTOQUE ; CATEGORIA</strong>
+        </p>
+        <textarea
+          id="textoImportacaoLote"
+          rows="5"
+          placeholder="54321 ; Perfume Kaiak Masculino 100ml ; Natura ; 129.90 ; 3 ; Perfumaria&#10;88210 ; Batom Matte Avon ; Avon ; 24.90 ; 5 ; Maquiagem"
+        ></textarea>
+        <div class="row" style="margin-top:10px;">
+          <button class="btn btn-outline" onclick="toggleImportarLote()">Fechar</button>
+          <button class="btn btn-success" onclick="importarProdutosEmLote()">📥 Importar Agora</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <input type="text" id="buscaEstoqueAdmin" placeholder="🔍 Filtrar estoque por código, nome ou marca..." oninput="renderEstoqueAdmin()">
+      </div>
+      <div id="listaEstoqueAdmin"></div>
+    </div>
+
+    <!-- ABA 3: CLIENTES SALVAS -->
+    <div id="admin-sec-clientes" class="hidden">
+      <div class="card">
+        <h3 style="margin-top:0;">👥 Clientes Cadastradas</h3>
+        <input type="text" id="buscaClientesAdmin" placeholder="🔍 Buscar cliente por nome ou telefone..." oninput="renderClientesAdmin()">
+      </div>
+      <div id="listaClientesAdmin"></div>
+    </div>
+
+    <!-- ABA 4: EDITAR VITRINE, LOJA, MARCAS E BACKUP -->
+    <div id="admin-sec-config" class="hidden">
+      <div class="card">
+        <h3 style="margin-top:0;">🖼️ Editar Vitrine e Categorias</h3>
+        <p style="font-size:0.82rem; color:var(--muted); margin-top:0;">
+          Personalize os textos, ícone padrão e categorias da vitrine para usar com qualquer tipo de mercadoria.
+        </p>
+
+        <label>Nome da Lojinha *</label>
+        <input type="text" id="cfgNomeLoja" placeholder="Ex: Loja Central Modas / Ferragens Silva">
+
+        <label>Frase Subtítulo da Vitrine</label>
+        <input type="text" id="cfgSubtitulo" placeholder="Ex: Pronta entrega • Peça pelo código ou nome">
+
+        <label>Texto da Caixa de Busca</label>
+        <input type="text" id="cfgPlaceholderBusca" placeholder="Ex: 🔍 Digite o CÓDIGO, marca ou nome...">
+
+        <div class="row">
+          <div>
+            <label>Rótulo do Código</label>
+            <input type="text" id="cfgRotuloCodigo" placeholder="Ex: Cód ou Ref">
+          </div>
+          <div>
+            <label>Ícone Padrão (sem foto)</label>
+            <input type="text" id="cfgIconePadrao" placeholder="Ex: 💄, 👕, 🛠️, 📦">
+          </div>
+        </div>
+
+        <label style="margin-top:14px;">Categorias Fixas na Barra da Vitrine</label>
+        <div class="row" style="align-items:flex-end;">
+          <div>
+            <input type="text" id="novaCategoriaInput" placeholder="Ex: Roupas, Calçados, Ferramentas..." onkeydown="if(event.key==='Enter'){ event.preventDefault(); adicionarCategoriaVitrine(); }">
+          </div>
+          <div style="flex:0 0 auto;">
+            <button class="btn btn-success btn-sm" style="height:44px;" onclick="adicionarCategoriaVitrine()">➕ Add</button>
+          </div>
+        </div>
+        <div id="listaCategoriasVitrineAdmin"></div>
+
+        <button class="btn btn-primary" style="margin-top:14px;" onclick="salvarConfigLoja()">💾 Salvar Vitrine e Loja</button>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">🏪 Identificador da Loja (Multi-Lojas)</h3>
+        <p style="font-size:0.82rem; color:var(--muted); margin-top:0;">
+          Altere o ID para manter outra loja totalmente separada no mesmo banco (ex.: <code>loja_roupas_1</code>, <code>loja_ferragens_1</code>).
+        </p>
+        <div class="row" style="align-items:flex-end;">
+          <div>
+            <label>ID Ativo da Loja</label>
+            <input type="text" id="cfgLojaIdInput" placeholder="Ex: loja_cosmeticos_1">
+          </div>
+          <div style="flex:0 0 auto;">
+            <button class="btn btn-warning btn-sm" style="height:44px;" onclick="trocarLojaId()">🔄 Trocar Loja</button>
+          </div>
+        </div>
+        <button class="btn btn-danger" style="margin-top:12px;" onclick="excluirLojaAtual()">
+          🗑️ Excluir Esta Loja Permanentemente
+        </button>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">🏷️ Marcas / Fornecedores</h3>
+        <p style="font-size:0.82rem; color:var(--muted); margin-top:0;">Cadastre as marcas ou fornecedores para separar pedidos e estoque.</p>
+        <div class="row" style="align-items:flex-end;">
+          <div>
+            <label>Nova Marca / Fornecedor</label>
+            <input type="text" id="novaMarcaInput" placeholder="Ex: Eudora, Tramontina, Nike..." onkeydown="if(event.key==='Enter'){ event.preventDefault(); adicionarMarca(); }">
+          </div>
+          <div style="flex:0 0 auto;">
+            <button class="btn btn-success btn-sm" style="height:44px;" onclick="adicionarMarca()">➕ Adicionar</button>
+          </div>
+        </div>
+        <div id="listaMarcasAdmin"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">📲 WhatsApp, Pix e Senha</h3>
+        <label>WhatsApp que Recebe os Pedidos (com DDD) *</label>
+        <input type="tel" id="cfgWhatsapp" placeholder="Ex: 34999998888">
+
+        <label>Chave Pix da Loja (Opcional)</label>
+        <input type="text" id="cfgPix" placeholder="CPF, Celular ou E-mail">
+
+        <label>Nova Senha do Painel Admin</label>
+        <input type="text" id="cfgSenha" placeholder="Ex: 1234">
+
+        <button class="btn btn-primary" style="margin-top:14px;" onclick="salvarConfigLoja()">💾 Salvar Configurações</button>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">💾 Backup e Restauração</h3>
+        <p style="font-size:0.82rem; color:var(--muted); margin-top:0;">Baixe um arquivo JSON com seus produtos, categorias, marcas, clientes e configurações ou restaure um backup.</p>
+        <div class="row">
+          <button class="btn btn-outline" onclick="exportarBackupJSON()">⬇️ Baixar Backup</button>
+          <button class="btn btn-outline" onclick="document.getElementById('inputArquivoBackup').click()">⬆️ Restaurar</button>
+        </div>
+        <input type="file" id="inputArquivoBackup" accept=".json,application/json" class="hidden" onchange="importarBackupJSON(event)">
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- BARRA FLUTUANTE DA SACOLA -->
+<div id="barraSacola" class="bag-bar hidden" onclick="abrirSacola()">
+  <span id="bagResumoQtd">🛍️ 0 itens na sacola</span>
+  <span id="bagResumoTotal">Ver Sacola • R$ 0,00</span>
+</div>
+
+<!-- ÁREA DE IMPRESSÃO LIMPA DE PEDIDOS POR MARCA -->
+<div id="printOrdersArea"></div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getDatabase, ref, set, remove, onValue, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+  const FIREBASE_DB_URL = "https://igreja-batista-vida-b184c-default-rtdb.firebaseio.com";
+  const app = initializeApp({ databaseURL: FIREBASE_DB_URL });
+  const db = getDatabase(app);
+
+  let LOJA_ID = carregarLojaIdInicial();
+  let lojaRef = ref(db, `vitrine_lojas/${LOJA_ID}`);
+  let unsubscribeLoja = null;
+
+  let produtos = [];
+  let pedidos = [];
+  let clientes = [];
+  let marcas = ["Natura", "Avon", "Outros"];
+  let categoriasVitrine = [];
+  let config = {
+    nomeLoja: "✨ Vitrine Cosméticos",
+    subtitulo: "Busque pelo código da revista ou nome",
+    placeholderBusca: "🔍 Digite o CÓDIGO, marca ou nome do produto...",
+    rotuloCodigo: "Cód",
+    iconePadrao: "💄",
+    whatsapp: "",
+    pix: "",
+    senhaAdmin: "1234"
+  };
+
+  let sacola = carregarSacolaLocal(LOJA_ID);
+  let categoriaSelecionada = 'Todas';
+  let marcaPedidoSelecionada = 'Todas';
+  let adminLogado = sessionStorage.getItem(`admin_${LOJA_ID}`) === '1';
+  let recebeuDadosFirebase = false;
+
+  function carregarLojaIdInicial() {
+    const params = new URLSearchParams(window.location.search);
+    const daUrl = (params.get('loja') || '').trim();
+    const salvo = (localStorage.getItem('vitrine_loja_ativa_id') || '').trim();
+    const escolhido = daUrl || salvo || "loja_cosmeticos_1";
+    localStorage.setItem('vitrine_loja_ativa_id', escolhido);
+    return escolhido;
+  }
+
+  function toNum(valor, fallback = 0) {
+    if (typeof valor === 'number') return Number.isFinite(valor) ? valor : fallback;
+    if (valor === null || valor === undefined) return fallback;
+    const limpo = String(valor).trim().replace(/\s+/g, '');
+    if (!limpo) return fallback;
+    let normalizado = limpo.replace(/[^\d,.-]/g, '');
+    if (normalizado.includes(',') && normalizado.includes('.')) {
+      normalizado = normalizado.replace(/\./g, '').replace(',', '.');
+    } else if (normalizado.includes(',')) {
+      normalizado = normalizado.replace(',', '.');
+    }
+    const n = parseFloat(normalizado);
+    return Number.isFinite(n) ? n : fallback;
+  }
+
+  function toInt(valor, fallback = 0) {
+    const n = Math.trunc(toNum(valor, fallback));
+    return Number.isFinite(n) ? n : fallback;
+  }
+
+  function calcularSubtotalItem(item) {
+    return Math.max(0, toInt(item?.qtd, 0)) * Math.max(0, toNum(item?.preco, 0));
+  }
+
+  function calcularTotaisSacola(lista = sacola) {
+    return lista.reduce((acc, item) => {
+      const qtd = Math.max(0, toInt(item?.qtd, 0));
+      const preco = Math.max(0, toNum(item?.preco, 0));
+      acc.itens += qtd;
+      acc.valor += qtd * preco;
+      return acc;
+    }, { itens: 0, valor: 0 });
+  }
+
+  function carregarSacolaLocal(idLoja = LOJA_ID) {
+    try {
+      const raw = JSON.parse(localStorage.getItem(`sacola_${idLoja}`) || '[]');
+      if (!Array.isArray(raw)) return [];
+      return raw
+        .filter(i => i && i.id)
+        .map(i => ({
+          id: String(i.id),
+          codigo: String(i.codigo || ''),
+          nome: String(i.nome || ''),
+          marca: String(i.marca || 'Outros'),
+          preco: Math.max(0, toNum(i.preco, 0)),
+          qtd: Math.max(0, toInt(i.qtd, 0))
+        }))
+        .filter(i => i.qtd > 0);
+    } catch {
+      return [];
+    }
+  }
+
+  function escapeHtml(txt) {
+    return String(txt ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function agruparItensPorMarca(itens = []) {
+    const grupos = {};
+    itens.forEach((item) => {
+      const marcaNome = String(item?.marca || '').trim() || 'Outros';
+      const qtd = Math.max(0, toInt(item?.qtd, 0));
+      const sub = calcularSubtotalItem(item);
+      if (!grupos[marcaNome]) {
+        grupos[marcaNome] = {
+          marca: marcaNome,
+          itens: [],
+          totalItens: 0,
+          subtotal: 0
+        };
+      }
+      grupos[marcaNome].itens.push({ ...item, qtd, sub });
+      grupos[marcaNome].totalItens += qtd;
+      grupos[marcaNome].subtotal += sub;
+    });
+    return Object.values(grupos);
+  }
+
+  function aplicarInterfaceLoja() {
+    document.title = config.nomeLoja || "Vitrine Online";
+    document.getElementById('headerStoreName').innerText = config.nomeLoja || "✨ Vitrine Online";
+    document.getElementById('headerStoreSub').innerText = config.subtitulo || "Busque pelo código ou nome";
+    document.getElementById('buscaVitrine').placeholder = config.placeholderBusca || "🔍 Digite o CÓDIGO, marca ou nome...";
+  }
+
+  function assinarLojaFirebase() {
+    if (typeof unsubscribeLoja === 'function') {
+      unsubscribeLoja();
+      unsubscribeLoja = null;
+    }
+
+    recebeuDadosFirebase = false;
+    lojaRef = ref(db, `vitrine_lojas/${LOJA_ID}`);
+    sacola = carregarSacolaLocal(LOJA_ID);
+    categoriaSelecionada = 'Todas';
+    marcaPedidoSelecionada = 'Todas';
+    adminLogado = sessionStorage.getItem(`admin_${LOJA_ID}`) === '1';
+
+    unsubscribeLoja = onValue(lojaRef, (snap) => {
+      recebeuDadosFirebase = true;
+      const data = snap.val() || {};
+
+      produtos = data.produtos
+        ? Object.values(data.produtos).map(p => ({
+            ...p,
+            id: String(p.id),
+            codigo: String(p.codigo || ''),
+            nome: String(p.nome || ''),
+            marca: String(p.marca || 'Outros'),
+            categoria: String(p.categoria || ''),
+            foto: String(p.foto || ''),
+            preco: Math.max(0, toNum(p.preco, 0)),
+            estoque: Math.max(0, toInt(p.estoque, 0))
+          }))
+        : [];
+
+      pedidos = data.pedidos
+        ? Object.values(data.pedidos).map(ped => {
+            const itensNormalizados = Array.isArray(ped.itens)
+              ? ped.itens.map(i => ({
+                  ...i,
+                  qtd: Math.max(0, toInt(i.qtd, 0)),
+                  preco: Math.max(0, toNum(i.preco, 0)),
+                  marca: String(i.marca || 'Outros'),
+                  codigo: String(i.codigo || ''),
+                  nome: String(i.nome || '')
+                }))
+              : [];
+            const totalCalculado = itensNormalizados.reduce((s, i) => s + (i.qtd * i.preco), 0);
+            return {
+              ...ped,
+              id: String(ped.id || ''),
+              itens: itensNormalizados,
+              total: totalCalculado > 0 ? totalCalculado : Math.max(0, toNum(ped.total, 0))
+            };
+          })
+        : [];
+
+      clientes = data.clientes ? Object.values(data.clientes) : [];
+
+      if (Array.isArray(data.marcas) && data.marcas.length > 0) {
+        marcas = data.marcas.map(m => String(m).trim()).filter(Boolean);
+      } else if (data.marcas && typeof data.marcas === 'object') {
+        const arr = Object.values(data.marcas).map(m => String(m).trim()).filter(Boolean);
+        if (arr.length > 0) marcas = arr;
+      } else {
+        marcas = ["Geral"];
+      }
+
+      if (Array.isArray(data.categoriasVitrine)) {
+        categoriasVitrine = data.categoriasVitrine.map(c => String(c).trim()).filter(Boolean);
+      } else if (data.categoriasVitrine && typeof data.categoriasVitrine === 'object') {
+        categoriasVitrine = Object.values(data.categoriasVitrine).map(c => String(c).trim()).filter(Boolean);
+      } else {
+        categoriasVitrine = [];
+      }
+
+      config = {
+        nomeLoja: "✨ Vitrine Online",
+        subtitulo: "Busque pelo código ou nome",
+        placeholderBusca: "🔍 Digite o CÓDIGO, marca ou nome...",
+        rotuloCodigo: "Cód",
+        iconePadrao: "📦",
+        whatsapp: "",
+        pix: "",
+        senhaAdmin: "1234",
+        ...(data.config || {}),
+        senhaAdmin: String((data.config && data.config.senhaAdmin) || '1234')
+      };
+
+      aplicarInterfaceLoja();
+      document.getElementById('badgePedidos').innerText = pedidos.length;
+
+      sincronizarSacolaComEstoque();
+      renderCategorias();
+      renderDatalistCategorias();
+      renderVitrine();
+      renderSelectMarcasProduto();
+
+      if (!document.getElementById('view-sacola').classList.contains('hidden')) {
+        renderListaSacola();
+      }
+
+      if (adminLogado) {
+        renderFiltroMarcasPedidos();
+        renderPedidosAdmin();
+        renderEstoqueAdmin();
+        renderClientesAdmin();
+        renderMarcasAdmin();
+        renderCategoriasVitrineAdmin();
+      }
+    }, (err) => {
+      console.error('Erro ao ler dados da loja:', err);
+      aplicarInterfaceLoja();
+      renderCategorias();
+      renderVitrine();
+      atualizarBarraSacola();
+    });
+  }
+
+  function formatarMoeda(v) {
+    return toNum(v, 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  }
+
+  function urlMaps(endereco) {
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(String(endereco || '').trim())}`;
+  }
+
+  function obterMarcaDoItem(item) {
+    if (item && item.marca) return item.marca;
+    const prod = produtos.find(p => p.id === item?.id);
+    return (prod && prod.marca) ? prod.marca : 'Outros';
+  }
+
+  // ==========================================
+  // CATEGORIAS DA VITRINE
+  // ==========================================
+  function obterTodasCategorias() {
+    const dosProdutos = produtos.map(p => (p.categoria || '').trim()).filter(Boolean);
+    const combinadas = [...categoriasVitrine, ...dosProdutos];
+    const unicas = [];
+    const vistas = new Set();
+    for (const c of combinadas) {
+      const chave = c.toLowerCase();
+      if (!vistas.has(chave)) {
+        vistas.add(chave);
+        unicas.push(c);
+      }
+    }
+    return ['Todas', ...unicas];
+  }
+
+  function renderDatalistCategorias() {
+    const dl = document.getElementById('datalistCategoriasVitrine');
+    if (!dl) return;
+    const cats = obterTodasCategorias().filter(c => c !== 'Todas');
+    dl.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}"></option>`).join('');
+  }
+
+  window.adicionarCategoriaVitrine = async function() {
+    const input = document.getElementById('novaCategoriaInput');
+    const cat = input.value.trim();
+    if (!cat) {
+      alert('Digite o nome da categoria.');
+      return;
+    }
+    if (categoriasVitrine.some(c => c.toLowerCase() === cat.toLowerCase())) {
+      alert('Essa categoria já está na lista.');
+      return;
+    }
+    categoriasVitrine = [...categoriasVitrine, cat];
+    await set(ref(db, `vitrine_lojas/${LOJA_ID}/categoriasVitrine`), categoriasVitrine);
+    input.value = '';
+    renderCategorias();
+    renderDatalistCategorias();
+    renderCategoriasVitrineAdmin();
+  };
+
+  window.moverCategoriaVitrine = async function(idx, delta) {
+    const novoIdx = idx + delta;
+    if (novoIdx < 0 || novoIdx >= categoriasVitrine.length) return;
+    const copia = [...categoriasVitrine];
+    const [item] = copia.splice(idx, 1);
+    copia.splice(novoIdx, 0, item);
+    categoriasVitrine = copia;
+    await set(ref(db, `vitrine_lojas/${LOJA_ID}/categoriasVitrine`), categoriasVitrine);
+    renderCategorias();
+    renderCategoriasVitrineAdmin();
+  };
+
+  window.removerCategoriaVitrine = async function(idx) {
+    const removida = categoriasVitrine[idx];
+    if (!removida) return;
+    if (confirm(`Remover a categoria "${removida}" da barra da vitrine?`)) {
+      categoriasVitrine = categoriasVitrine.filter((_, i) => i !== idx);
+      if (categoriaSelecionada === removida) categoriaSelecionada = 'Todas';
+      await set(ref(db, `vitrine_lojas/${LOJA_ID}/categoriasVitrine`), categoriasVitrine);
+      renderCategorias();
+      renderDatalistCategorias();
+      renderCategoriasVitrineAdmin();
+      renderVitrine();
+    }
+  };
+
+  function renderCategoriasVitrineAdmin() {
+    const lista = document.getElementById('listaCategoriasVitrineAdmin');
+    if (!lista) return;
+    if (categoriasVitrine.length === 0) {
+      lista.innerHTML = `<div style="font-size:0.8rem; color:var(--muted); margin-top:6px;">Nenhuma categoria fixa cadastrada (as categorias criadas nos produtos aparecem automaticamente).</div>`;
+      return;
+    }
+    lista.innerHTML = categoriasVitrine.map((c, idx) => `
+      <div class="list-item-row">
+        <strong>📂 ${escapeHtml(c)}</strong>
+        <div class="mini-actions">
+          <button class="qty-btn" onclick="moverCategoriaVitrine(${idx}, -1)" title="Subir">↑</button>
+          <button class="qty-btn" onclick="moverCategoriaVitrine(${idx}, 1)" title="Descer">↓</button>
+          <button class="btn btn-outline btn-sm" style="color:var(--danger);" onclick="removerCategoriaVitrine(${idx})">Remover</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // ==========================================
+  // MARCAS PARA REVENDER / SEPARAR PEDIDOS
+  // ==========================================
+  function renderSelectMarcasProduto() {
+    const sel = document.getElementById('prodMarca');
+    if (!sel) return;
+    const atual = sel.value;
+    sel.innerHTML = marcas.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+    if (atual && marcas.includes(atual)) sel.value = atual;
+  }
+
+  window.adicionarMarca = async function() {
+    const input = document.getElementById('novaMarcaInput');
+    const nomeMarca = input.value.trim();
+    if (!nomeMarca) {
+      alert('Digite o nome da marca ou fornecedor.');
+      return;
+    }
+    if (marcas.some(m => m.toLowerCase() === nomeMarca.toLowerCase())) {
+      alert('Essa marca já está cadastrada.');
+      return;
+    }
+    marcas = [...marcas, nomeMarca];
+    await set(ref(db, `vitrine_lojas/${LOJA_ID}/marcas`), marcas);
+    input.value = '';
+    renderMarcasAdmin();
+    renderSelectMarcasProduto();
+    renderFiltroMarcasPedidos();
+  };
+
+  window.removerMarca = async function(idx) {
+    if (marcas.length <= 1) {
+      alert('Mantenha pelo menos uma marca cadastrada.');
+      return;
+    }
+    const removida = marcas[idx];
+    if (confirm(`Remover a marca "${removida}"?`)) {
+      marcas = marcas.filter((_, i) => i !== idx);
+      if (marcaPedidoSelecionada === removida) marcaPedidoSelecionada = 'Todas';
+      await set(ref(db, `vitrine_lojas/${LOJA_ID}/marcas`), marcas);
+      renderMarcasAdmin();
+      renderSelectMarcasProduto();
+      renderFiltroMarcasPedidos();
+      renderPedidosAdmin();
+    }
+  };
+
+  function renderMarcasAdmin() {
+    const lista = document.getElementById('listaMarcasAdmin');
+    if (!lista) return;
+    lista.innerHTML = marcas.map((m, idx) => `
+      <div class="list-item-row">
+        <strong>🏷️ ${escapeHtml(m)}</strong>
+        <button class="btn btn-outline btn-sm" style="color:var(--danger);" onclick="removerMarca(${idx})">Remover</button>
+      </div>
+    `).join('');
+  }
+
+  // ==========================================
+  // VITRINE E BUSCA POR CÓDIGO / MARCA / NOME
+  // ==========================================
+  function renderCategorias() {
+    const cats = obterTodasCategorias();
+    const barra = document.getElementById('barraCategorias');
+    barra.innerHTML = cats.map(c => `
+      <button class="cat-chip ${categoriaSelecionada === c ? 'active' : ''}" onclick="filtrarCategoria('${c.replace(/'/g, "\\'")}')">${escapeHtml(c)}</button>
+    `).join('');
+  }
+
+  window.filtrarCategoria = function(cat) {
+    categoriaSelecionada = cat;
+    renderCategorias();
+    renderVitrine();
+  };
+
+  window.renderVitrine = function() {
+    const termo = (document.getElementById('buscaVitrine').value || '').trim().toLowerCase();
+    const grade = document.getElementById('gradeProdutos');
+    const icone = escapeHtml(config.iconePadrao || '📦');
+    const rotuloCod = escapeHtml(config.rotuloCodigo || 'Cód');
+
+    const filtrados = produtos.filter(p => {
+      const bateCat = categoriaSelecionada === 'Todas' || (p.categoria || '').trim() === categoriaSelecionada;
+      const bateBusca = !termo ||
+        (p.codigo || '').toLowerCase().includes(termo) ||
+        (p.nome || '').toLowerCase().includes(termo) ||
+        (p.marca || '').toLowerCase().includes(termo) ||
+        (p.categoria || '').toLowerCase().includes(termo);
+      return bateCat && bateBusca;
+    });
+
+    if (filtrados.length === 0) {
+      grade.innerHTML = `<div class="card" style="grid-column:1/-1; text-align:center; color:var(--muted);">Nenhum produto encontrado.</div>`;
+      atualizarBarraSacola();
+      return;
+    }
+
+    grade.innerHTML = filtrados.map(p => {
+      const est = toInt(p.estoque, 0);
+      const naSacola = toInt(sacola.find(i => i.id === p.id)?.qtd, 0);
+      const disponivel = Math.max(0, est - naSacola);
+
+      let badgeEstoque = `<span class="stock-badge">${est} disp.</span>`;
+      if (est <= 0) badgeEstoque = `<span class="stock-badge out">Esgotado</span>`;
+      else if (est <= 3) badgeEstoque = `<span class="stock-badge low">Restam ${est}</span>`;
+
+      const nomeSeguro = escapeHtml(p.nome);
+      const imgHTML = p.foto
+        ? `<img src="${escapeHtml(p.foto)}" alt="${nomeSeguro}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"><div class="prod-placeholder" style="display:none;">${icone}</div>`
+        : `<div class="prod-placeholder">${icone}</div>`;
+
+      return `
+        <div class="prod-card">
+          <div class="prod-img-wrap">
+            ${imgHTML}
+            ${p.codigo ? `<span class="code-badge">${rotuloCod}: ${escapeHtml(p.codigo)}</span>` : ''}
+            ${badgeEstoque}
+          </div>
+          <div class="prod-body">
+            <div>
+              ${p.marca ? `<span class="brand-pill">${escapeHtml(p.marca)}</span>` : ''}
+              ${p.categoria ? `<div class="prod-cat">${escapeHtml(p.categoria)}</div>` : ''}
+              <div class="prod-name">${nomeSeguro}</div>
+            </div>
+            <div>
+              <div class="prod-price">${formatarMoeda(p.preco)}</div>
+              <button class="btn btn-primary" ${disponivel <= 0 ? 'disabled' : ''} onclick="adicionarSacola('${escapeHtml(p.id)}')">
+                ${est <= 0 ? 'Esgotado' : (disponivel <= 0 ? 'Máx. na sacola' : '+ Sacola')}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    atualizarBarraSacola();
+  };
+
+  // ==========================================
+  // SACOLA & CHECKOUT COM BAIXA DE ESTOQUE
+  // ==========================================
+  function salvarSacolaLocal() {
+    localStorage.setItem(`sacola_${LOJA_ID}`, JSON.stringify(sacola));
+    atualizarBarraSacola();
+  }
+
+  function sincronizarSacolaComEstoque() {
+    if (!recebeuDadosFirebase) {
+      atualizarBarraSacola();
+      return;
+    }
+    sacola = sacola.map(item => {
+      const prodAtual = produtos.find(p => p.id === item.id);
+      if (!prodAtual) {
+        return {
+          ...item,
+          preco: Math.max(0, toNum(item.preco, 0)),
+          qtd: Math.max(0, toInt(item.qtd, 0))
+        };
+      }
+      if (prodAtual.estoque <= 0) return null;
+      return {
+        ...item,
+        codigo: prodAtual.codigo,
+        nome: prodAtual.nome,
+        marca: prodAtual.marca || 'Outros',
+        preco: Math.max(0, toNum(prodAtual.preco, 0)),
+        qtd: Math.min(Math.max(0, toInt(item.qtd, 0)), prodAtual.estoque)
+      };
+    }).filter(i => i && i.qtd > 0);
+    salvarSacolaLocal();
+  }
+
+  window.adicionarSacola = function(prodId) {
+    const prod = produtos.find(p => p.id === prodId);
+    if (!prod || prod.estoque <= 0) return;
+
+    const existente = sacola.find(i => i.id === prodId);
+    if (existente) {
+      if (existente.qtd >= prod.estoque) {
+        alert('Quantidade máxima disponível em estoque atingida.');
+        return;
+      }
+      existente.qtd = toInt(existente.qtd, 0) + 1;
+      existente.preco = Math.max(0, toNum(prod.preco, existente.preco));
+    } else {
+      sacola.push({
+        id: prod.id,
+        codigo: prod.codigo || '',
+        nome: prod.nome,
+        marca: prod.marca || 'Outros',
+        preco: Math.max(0, toNum(prod.preco, 0)),
+        qtd: 1
+      });
+    }
+
+    salvarSacolaLocal();
+    renderVitrine();
+  };
+
+  function atualizarBarraSacola() {
+    const barra = document.getElementById('barraSacola');
+    const viewVitrineVisivel = !document.getElementById('view-vitrine').classList.contains('hidden');
+    const { itens, valor } = calcularTotaisSacola(sacola);
+
+    if (itens > 0 && viewVitrineVisivel) {
+      barra.classList.remove('hidden');
+      document.getElementById('bagResumoQtd').innerText = `🛍️ ${itens} ${itens === 1 ? 'item' : 'itens'}`;
+      document.getElementById('bagResumoTotal').innerText = `Ver Sacola • ${formatarMoeda(valor)}`;
+    } else {
+      barra.classList.add('hidden');
+    }
+  }
+
+  window.abrirSacola = function() {
+    esconderTodasViews();
+    document.getElementById('view-sacola').classList.remove('hidden');
+    atualizarBarraSacola();
+
+    const perfilSalvo = JSON.parse(localStorage.getItem(`cliente_${LOJA_ID}`) || '{}');
+    if (perfilSalvo.nome && !document.getElementById('cliNome').value) document.getElementById('cliNome').value = perfilSalvo.nome;
+    if (perfilSalvo.telefone && !document.getElementById('cliTelefone').value) document.getElementById('cliTelefone').value = perfilSalvo.telefone;
+    if (perfilSalvo.endereco && !document.getElementById('cliEndereco').value) document.getElementById('cliEndereco').value = perfilSalvo.endereco;
+
+    renderListaSacola();
+  };
+
+  function renderListaSacola() {
+    const lista = document.getElementById('listaSacola');
+    const { itens, valor } = calcularTotaisSacola(sacola);
+
+    document.getElementById('qtdItensSacola').innerText = itens;
+    document.getElementById('totalSacola').innerText = formatarMoeda(valor);
+
+    if (sacola.length === 0) {
+      lista.innerHTML = `<p style="color:var(--muted);">Sua sacola está vazia.</p>`;
+      return;
+    }
+
+    lista.innerHTML = sacola.map((item, idx) => {
+      const subtotal = calcularSubtotalItem(item);
+      return `
+        <div class="bag-item">
+          <div>
+            <div style="font-weight:700;">${item.codigo ? `[${escapeHtml(item.codigo)}] ` : ''}${escapeHtml(item.nome)}</div>
+            <div style="font-size:0.78rem; color:var(--muted);">
+              ${escapeHtml(item.marca || 'Outros')} • ${formatarMoeda(item.preco)} cada • <strong style="color:#f472b6;">${formatarMoeda(subtotal)}</strong>
+            </div>
+          </div>
+          <div class="qty-controls">
+            <button class="qty-btn" onclick="alterarQtdSacola(${idx}, -1)">-</button>
+            <strong>${toInt(item.qtd, 0)}</strong>
+            <button class="qty-btn" onclick="alterarQtdSacola(${idx}, 1)">+</button>
+            <button class="qty-btn" style="color:var(--danger);" onclick="removerItemSacola(${idx})" title="Remover">✕</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  window.alterarQtdSacola = function(idx, delta) {
+    const item = sacola[idx];
+    if (!item) return;
+    const prod = produtos.find(p => p.id === item.id);
+    const novaQtd = toInt(item.qtd, 0) + delta;
+
+    if (novaQtd <= 0) {
+      sacola.splice(idx, 1);
+    } else if (!prod || novaQtd <= prod.estoque) {
+      item.qtd = novaQtd;
+      if (prod) item.preco = Math.max(0, toNum(prod.preco, item.preco));
+    } else {
+      alert('Estoque máximo atingido para este item.');
+    }
+
+    salvarSacolaLocal();
+    renderListaSacola();
+  };
+
+  window.removerItemSacola = function(idx) {
+    if (idx < 0 || idx >= sacola.length) return;
+    sacola.splice(idx, 1);
+    salvarSacolaLocal();
+    renderListaSacola();
+  };
+
+  window.finalizarPedidoCliente = async function() {
+    if (sacola.length === 0) {
+      alert('Adicione produtos na sacola antes de finalizar.');
+      return;
+    }
+
+    const nome = document.getElementById('cliNome').value.trim();
+    const telefone = document.getElementById('cliTelefone').value.trim();
+    const endereco = document.getElementById('cliEndereco').value.trim();
+    const pagamento = document.getElementById('cliPagamento').value;
+    const obs = document.getElementById('cliObs').value.trim();
+
+    if (!nome || !telefone || !endereco) {
+      alert('Por favor, preencha seu Nome, WhatsApp e Endereço de Entrega.');
+      return;
+    }
+
+    const btn = document.getElementById('btnFinalizarPedido');
+    btn.disabled = true;
+    btn.innerText = '⏳ Confirmando estoque...';
+
+    try {
+      const baixados = [];
+      for (const item of sacola) {
+        const qtdItem = Math.max(1, toInt(item.qtd, 1));
+        const estRef = ref(db, `vitrine_lojas/${LOJA_ID}/produtos/${item.id}/estoque`);
+        const res = await runTransaction(estRef, (estoqueAtual) => {
+          if (estoqueAtual === null || estoqueAtual === undefined) {
+            return;
+          }
+          const atualNum = toInt(estoqueAtual, 0);
+          if (atualNum < qtdItem) {
+            return;
+          }
+          return atualNum - qtdItem;
+        });
+
+        if (!res.committed) {
+          for (const b of baixados) {
+            const estEstorno = ref(db, `vitrine_lojas/${LOJA_ID}/produtos/${b.id}/estoque`);
+            await runTransaction(estEstorno, (cur) => Math.max(0, toInt(cur, 0)) + toInt(b.qtd, 0));
+          }
+          alert(`Ops! O item "${item.nome}" acabou de esgotar ou tem menos unidades disponíveis. Revise sua sacola.`);
+          renderListaSacola();
+          btn.disabled = false;
+          btn.innerText = '📲 Finalizar e Enviar no WhatsApp';
+          return;
+        }
+        baixados.push({ ...item, qtd: qtdItem });
+      }
+
+      const itensPedido = baixados.map(i => ({
+        id: i.id,
+        codigo: i.codigo || '',
+        nome: i.nome,
+        marca: i.marca || 'Outros',
+        preco: Math.max(0, toNum(i.preco, 0)),
+        qtd: Math.max(1, toInt(i.qtd, 1))
+      }));
+
+      const total = itensPedido.reduce((acc, i) => acc + (i.qtd * i.preco), 0);
+      const totalUnidades = itensPedido.reduce((acc, i) => acc + i.qtd, 0);
+      const gruposPorMarca = agruparItensPorMarca(itensPedido);
+      const rotuloCod = config.rotuloCodigo || 'Cód';
+
+      localStorage.setItem(`cliente_${LOJA_ID}`, JSON.stringify({ nome, telefone, endereco }));
+      const cliId = telefone.replace(/\D/g, '') || Date.now().toString();
+      await set(ref(db, `vitrine_lojas/${LOJA_ID}/clientes/${cliId}`), {
+        id: cliId,
+        nome,
+        telefone,
+        endereco,
+        ultimaCompra: new Date().toLocaleDateString('pt-BR')
+      });
+
+      const pedidoId = Date.now().toString();
+      await set(ref(db, `vitrine_lojas/${LOJA_ID}/pedidos/${pedidoId}`), {
+        id: pedidoId,
+        dataHora: new Date().toLocaleString('pt-BR'),
+        cliente: nome,
+        telefone,
+        endereco,
+        pagamento,
+        obs,
+        itens: itensPedido,
+        total
+      });
+
+      let msg = `🛍️ *NOVO PEDIDO — ${(config.nomeLoja || 'LOJA').toUpperCase()}*\n`;
+      msg += `━━━━━━━━━━━━━━━━━━━━\n`;
+      msg += `👤 *Cliente:* ${nome}\n`;
+      msg += `📞 *WhatsApp:* ${telefone}\n`;
+      msg += `📍 *Entrega:* ${endereco}\n`;
+      msg += `💳 *Pagamento:* ${pagamento}\n`;
+      if (obs) msg += `📝 *Obs:* ${obs}\n`;
+      msg += `━━━━━━━━━━━━━━━━━━━━\n`;
+
+      gruposPorMarca.forEach((grupo) => {
+        msg += `🏷️ *${grupo.marca.toUpperCase()}* (${formatarMoeda(grupo.subtotal)})\n`;
+        grupo.itens.forEach((i) => {
+          const codTxt = i.codigo ? `${rotuloCod}. ${i.codigo} — ` : '';
+          msg += `• *${i.qtd}x* • ${codTxt}${i.nome}\n`;
+          msg += `  ↳ *${formatarMoeda(i.sub)}*\n`;
+        });
+        msg += `\n`;
+      });
+
+      msg += `━━━━━━━━━━━━━━━━━━━━\n`;
+      msg += `📦 *Itens:* ${totalUnidades} un.\n`;
+      msg += `💰 *TOTAL: ${formatarMoeda(total)}*`;
+      if (pagamento === 'Pix' && config.pix) {
+        msg += `\n🔑 *Chave Pix:* ${config.pix}`;
+      }
+
+      sacola = [];
+      salvarSacolaLocal();
+
+      let foneLoja = (config.whatsapp || '').replace(/\D/g, '');
+      if (foneLoja.length >= 10 && foneLoja.length <= 11) foneLoja = '55' + foneLoja;
+      const waUrl = foneLoja
+        ? `https://wa.me/${foneLoja}?text=${encodeURIComponent(msg)}`
+        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+
+      mostrarVitrine();
+      window.open(waUrl, '_blank');
+    } catch (e) {
+      alert('Erro de conexão ao finalizar pedido. Tente novamente.');
+      console.error(e);
+    } finally {
+      btn.disabled = false;
+      btn.innerText = '📲 Finalizar e Enviar no WhatsApp';
+    }
+  };
+
+  // ==========================================
+  // NAVEGAÇÃO E LOGIN ADMIN
+  // ==========================================
+  function esconderTodasViews() {
+    ['view-vitrine', 'view-sacola', 'view-admin-login', 'view-admin'].forEach(id => {
+      document.getElementById(id).classList.add('hidden');
+    });
+  }
+
+  window.mostrarVitrine = function() {
+    esconderTodasViews();
+    document.getElementById('view-vitrine').classList.remove('hidden');
+    renderVitrine();
+    atualizarBarraSacola();
+  };
+
+  window.abrirOuAlternarAdmin = function() {
+    if (adminLogado) {
+      abrirPainelAdmin();
+    } else {
+      esconderTodasViews();
+      document.getElementById('barraSacola').classList.add('hidden');
+      document.getElementById('view-admin-login').classList.remove('hidden');
+    }
+  };
+
+  window.entrarAdmin = function() {
+    const digitada = document.getElementById('inputSenhaAdmin').value;
+    if (digitada === String(config.senhaAdmin || '1234')) {
+      adminLogado = true;
+      sessionStorage.setItem(`admin_${LOJA_ID}`, '1');
+      document.getElementById('inputSenhaAdmin').value = '';
+      abrirPainelAdmin();
+    } else {
+      alert('Senha incorreta.');
+    }
+  };
+
+  window.sairAdmin = function() {
+    adminLogado = false;
+    sessionStorage.removeItem(`admin_${LOJA_ID}`);
+    mostrarVitrine();
+  };
+
+  function abrirPainelAdmin() {
+    esconderTodasViews();
+    document.getElementById('barraSacola').classList.add('hidden');
+    document.getElementById('view-admin').classList.remove('hidden');
+    mudarAbaAdmin('pedidos');
+  }
+
+  window.mudarAbaAdmin = function(aba) {
+    ['pedidos', 'estoque', 'clientes', 'config'].forEach(t => {
+      document.getElementById(`admin-sec-${t}`).classList.add('hidden');
+      document.getElementById(`tab-${t}`).classList.remove('active');
+    });
+    document.getElementById(`admin-sec-${aba}`).classList.remove('hidden');
+    document.getElementById(`tab-${aba}`).classList.add('active');
+
+    if (aba === 'pedidos') {
+      renderFiltroMarcasPedidos();
+      renderPedidosAdmin();
+    }
+    if (aba === 'estoque') {
+      renderSelectMarcasProduto();
+      renderDatalistCategorias();
+      renderEstoqueAdmin();
+    }
+    if (aba === 'clientes') renderClientesAdmin();
+    if (aba === 'config') {
+      renderMarcasAdmin();
+      renderCategoriasVitrineAdmin();
+      document.getElementById('cfgLojaIdInput').value = LOJA_ID;
+      document.getElementById('cfgNomeLoja').value = config.nomeLoja || '';
+      document.getElementById('cfgSubtitulo').value = config.subtitulo || '';
+      document.getElementById('cfgPlaceholderBusca').value = config.placeholderBusca || '';
+      document.getElementById('cfgRotuloCodigo').value = config.rotuloCodigo || 'Cód';
+      document.getElementById('cfgIconePadrao').value = config.iconePadrao || '📦';
+      document.getElementById('cfgWhatsapp').value = config.whatsapp || '';
+      document.getElementById('cfgPix').value = config.pix || '';
+      document.getElementById('cfgSenha').value = config.senhaAdmin || '1234';
+    }
+  };
+
+  // ==========================================
+  // ADMIN: PEDIDOS POR MARCA & IMPRESSÃO
+  // ==========================================
+  function renderFiltroMarcasPedidos() {
+    const barra = document.getElementById('barraFiltroMarcaPedidos');
+    if (!barra) return;
+    const opcoes = ['Todas', ...marcas];
+    barra.innerHTML = opcoes.map(m => `
+      <button class="cat-chip ${marcaPedidoSelecionada === m ? 'active' : ''}" onclick="selecionarMarcaPedido('${m.replace(/'/g, "\\'")}')">${escapeHtml(m)}</button>
+    `).join('');
+    document.getElementById('labelMarcaImpressao').innerText = marcaPedidoSelecionada;
+  }
+
+  window.selecionarMarcaPedido = function(marca) {
+    marcaPedidoSelecionada = marca;
+    renderFiltroMarcasPedidos();
+    renderPedidosAdmin();
+  };
+
+  function renderPedidosAdmin() {
+    const lista = document.getElementById('listaPedidosAdmin');
+    const ordenados = [...pedidos].sort((a, b) => Number(b.id) - Number(a.id));
+    const filtrados = ordenados.filter(ped => {
+      if (marcaPedidoSelecionada === 'Todas') return true;
+      return (ped.itens || []).some(i => obterMarcaDoItem(i) === marcaPedidoSelecionada);
+    });
+
+    let somaItens = 0;
+    let somaValor = 0;
+
+    filtrados.forEach(ped => {
+      const itensExibidos = (ped.itens || []).filter(i =>
+        marcaPedidoSelecionada === 'Todas' || obterMarcaDoItem(i) === marcaPedidoSelecionada
+      );
+      itensExibidos.forEach(i => {
+        somaItens += toInt(i.qtd, 0);
+        somaValor += calcularSubtotalItem(i);
+      });
+    });
+
+    document.getElementById('resQtdPedidos').innerText = filtrados.length;
+    document.getElementById('resQtdItens').innerText = somaItens;
+    document.getElementById('resValorTotal').innerText = formatarMoeda(somaValor);
+
+    if (pedidos.length === 0) {
+      lista.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">Nenhum pedido pendente no momento.</div>`;
+      return;
+    }
+
+    if (filtrados.length === 0) {
+      lista.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">Nenhum pedido pendente para a marca <strong>${escapeHtml(marcaPedidoSelecionada)}</strong>.</div>`;
+      return;
+    }
+
+    const rotuloCod = escapeHtml(config.rotuloCodigo || 'Cód');
+
+    lista.innerHTML = filtrados.map(ped => {
+      const itensExibidos = (ped.itens || []).filter(i =>
+        marcaPedidoSelecionada === 'Todas' || obterMarcaDoItem(i) === marcaPedidoSelecionada
+      );
+      const grupos = agruparItensPorMarca(itensExibidos);
+
+      const gruposHTML = grupos.map(grupo => {
+        const linhasItens = grupo.itens.map(i => {
+          const codTxt = i.codigo ? `<strong>${rotuloCod}. ${escapeHtml(i.codigo)}</strong> — ` : '';
+          return `
+            <div class="order-item-row">
+              <div>• <strong>${i.qtd}x</strong> • ${codTxt}${escapeHtml(i.nome)}</div>
+              <div class="order-item-sub">↳ <strong>${formatarMoeda(i.sub)}</strong> (${formatarMoeda(i.preco)} un.)</div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="order-brand-group">
+            <div class="order-brand-header">
+              <span>🏷️ ${escapeHtml(grupo.marca.toUpperCase())} (${grupo.totalItens} un.)</span>
+              <span>${formatarMoeda(grupo.subtotal)}</span>
+            </div>
+            ${linhasItens}
+          </div>
+        `;
+      }).join('');
+
+      const totalExibido = itensExibidos.reduce((acc, i) => acc + calcularSubtotalItem(i), 0);
+
+      let fone = (ped.telefone || '').replace(/\D/g, '');
+      if (fone.length >= 10 && fone.length <= 11) fone = '55' + fone;
+
+      return `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="color:#f472b6;">👤 ${escapeHtml(ped.cliente)}</strong>
+            <small style="color:var(--muted);">${escapeHtml(ped.dataHora || '')}</small>
+          </div>
+          <div style="font-size:0.86rem; margin:6px 0;">
+            📞 ${escapeHtml(ped.telefone)} • 💳 ${escapeHtml(ped.pagamento)}<br>
+            📍 ${escapeHtml(ped.endereco)}
+            <br><a class="maps-link" href="${urlMaps(ped.endereco)}" target="_blank">🗺️ Abrir no Maps</a>
+          </div>
+          ${ped.obs ? `<div style="font-size:0.84rem; color:#fcd34d; margin-bottom:6px;">📝 Obs: ${escapeHtml(ped.obs)}</div>` : ''}
+          ${gruposHTML}
+          <div style="margin-top:8px; font-weight:800; color:var(--success); text-align:right;">
+            ${marcaPedidoSelecionada === 'Todas' ? `Total do Pedido: ${formatarMoeda(totalExibido)}` : `Subtotal (${escapeHtml(marcaPedidoSelecionada)}): ${formatarMoeda(totalExibido)}`}
+          </div>
+          <div class="row" style="margin-top:10px;">
+            <a class="btn btn-whatsapp btn-sm" style="flex:1;" href="https://wa.me/${fone}" target="_blank">💬 Chamar Cliente</a>
+            <button class="btn btn-success btn-sm" style="flex:1;" onclick="concluirEExcluirPedido('${escapeHtml(ped.id)}')">✅ Concluir e Limpar</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  window.imprimirPedidosPorMarca = function() {
+    if (pedidos.length === 0) {
+      alert('Não há pedidos pendentes para imprimir.');
+      return;
+    }
+
+    const marcasAlvo = marcaPedidoSelecionada === 'Todas' ? marcas : [marcaPedidoSelecionada];
+    let blocosHTML = '';
+    let totalGeralImpressao = 0;
+    const rotuloCod = escapeHtml(config.rotuloCodigo || 'Cód');
+
+    marcasAlvo.forEach(marcaNome => {
+      const resumoCodigos = {};
+      const pedidosDaMarca = [];
+      let totalDaMarca = 0;
+
+      pedidos.forEach(ped => {
+        const itensMarca = (ped.itens || []).filter(i => obterMarcaDoItem(i) === marcaNome);
+        if (itensMarca.length > 0) {
+          const subtotalPedidoMarca = itensMarca.reduce((s, x) => s + calcularSubtotalItem(x), 0);
+          totalDaMarca += subtotalPedidoMarca;
+          pedidosDaMarca.push({ ped, itensMarca, subtotalPedidoMarca });
+
+          itensMarca.forEach(item => {
+            const chave = `${item.codigo || 'SEM-COD'}||${item.nome}`;
+            const qtd = toInt(item.qtd, 0);
+            const sub = calcularSubtotalItem(item);
+            if (!resumoCodigos[chave]) {
+              resumoCodigos[chave] = {
+                codigo: item.codigo || '-',
+                nome: item.nome,
+                qtdTotal: 0,
+                valorTotal: 0,
+                clientes: []
+              };
+            }
+            resumoCodigos[chave].qtdTotal += qtd;
+            resumoCodigos[chave].valorTotal += sub;
+            resumoCodigos[chave].clientes.push(`${ped.cliente} (${qtd})`);
+          });
+        }
+      });
+
+      if (pedidosDaMarca.length === 0) return;
+      totalGeralImpressao += totalDaMarca;
+
+      const linhasResumo = Object.values(resumoCodigos).map(r => `
+        <tr>
+          <td><strong>${escapeHtml(r.codigo)}</strong></td>
+          <td>${escapeHtml(r.nome)}</td>
+          <td><strong>${r.qtdTotal}</strong></td>
+          <td>${formatarMoeda(r.valorTotal)}</td>
+          <td>${escapeHtml(r.clientes.join(', '))}</td>
+        </tr>
+      `).join('');
+
+      const cardsClientes = pedidosDaMarca.map(({ ped, itensMarca, subtotalPedidoMarca }) => `
+        <div class="order-client-box">
+          <div><strong>Cliente:</strong> ${escapeHtml(ped.cliente)} — <strong>Tel:</strong> ${escapeHtml(ped.telefone)}</div>
+          <div><strong>Endereço:</strong> ${escapeHtml(ped.endereco)} (${escapeHtml(ped.pagamento)})</div>
+          <div style="margin-top:4px;">
+            ${itensMarca.map(i => `• <strong>${toInt(i.qtd, 0)}x</strong> [${rotuloCod}: ${escapeHtml(i.codigo || '-')}] ${escapeHtml(i.nome)} (${formatarMoeda(calcularSubtotalItem(i))})`).join(' | ')}
+          </div>
+          <div style="margin-top:4px;"><strong>Subtotal (${escapeHtml(marcaNome)}):</strong> ${formatarMoeda(subtotalPedidoMarca)}</div>
+        </div>
+      `).join('');
+
+      blocosHTML += `
+        <div class="brand-block">
+          <div class="brand-title">🏷️ MARCA: ${escapeHtml(marcaNome.toUpperCase())} — Total: ${formatarMoeda(totalDaMarca)}</div>
+          <table>
+            <thead>
+              <tr>
+                <th>${rotuloCod}</th>
+                <th>Produto</th>
+                <th>Qtd Total</th>
+                <th>Valor Total</th>
+                <th>Clientes</th>
+              </tr>
+            </thead>
+            <tbody>${linhasResumo}</tbody>
+          </table>
+          ${cardsClientes}
+        </div>
+      `;
+    });
+
+    if (!blocosHTML) {
+      alert(`Não há itens de pedido para a marca "${marcaPedidoSelecionada}".`);
+      return;
+    }
+
+    document.getElementById('printOrdersArea').innerHTML = `
+      <h2>RELAÇÃO DE PEDIDOS E CÓDIGOS — ${escapeHtml((config.nomeLoja || 'LOJA').toUpperCase())}</h2>
+      <div>Emitido em: ${new Date().toLocaleString('pt-BR')} • Filtro: <strong>${escapeHtml(marcaPedidoSelecionada)}</strong> • <strong>Total Geral: ${formatarMoeda(totalGeralImpressao)}</strong></div>
+      ${blocosHTML}
+    `;
+
+    window.print();
+  };
+
+  window.concluirEExcluirPedido = async function(pedidoId) {
+    if (confirm('Pedido entregue/pago? Ele será removido da lista e apenas os dados da cliente ficarão salvos.')) {
+      await remove(ref(db, `vitrine_lojas/${LOJA_ID}/pedidos/${pedidoId}`));
+    }
+  };
+
+  // ==========================================
+  // ADMIN: ESTOQUE, IMPORTAÇÃO EM LOTE E MERCADORIAS
+  // ==========================================
+  window.toggleImportarLote = function() {
+    document.getElementById('boxImportarLote').classList.toggle('hidden');
+  };
+
+  window.importarProdutosEmLote = async function() {
+    const raw = (document.getElementById('textoImportacaoLote').value || '').trim();
+    if (!raw) {
+      alert('Cole ao menos uma linha de produto para importar.');
+      return;
+    }
+
+    const linhas = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    let importados = 0;
+
+    for (let i = 0; i < linhas.length; i++) {
+      const partes = linhas[i].split(/[;|]/).map(p => p.trim());
+      if (partes.length < 3) continue;
+
+      const codigo = partes[0];
+      const nome = partes[1];
+      const marcaInformada = partes[2] || marcas[0] || 'Outros';
+      const preco = Math.max(0, toNum(partes[3], 0));
+      const estoque = Math.max(0, toInt(partes[4], 1));
+      const categoria = partes[5] || '';
+
+      if (!codigo || !nome || preco <= 0) continue;
+
+      if (!marcas.some(m => m.toLowerCase() === marcaInformada.toLowerCase())) {
+        marcas = [...marcas, marcaInformada];
+        await set(ref(db, `vitrine_lojas/${LOJA_ID}/marcas`), marcas);
+      }
+
+      const id = `${Date.now()}_${i}`;
+      await set(ref(db, `vitrine_lojas/${LOJA_ID}/produtos/${id}`), {
+        id,
+        codigo,
+        nome,
+        marca: marcaInformada,
+        preco,
+        estoque,
+        categoria,
+        foto: ''
+      });
+      importados++;
+    }
+
+    if (importados === 0) {
+      alert('Nenhuma linha válida encontrada. Use o formato: CÓDIGO ; NOME ; MARCA ; PREÇO ; ESTOQUE ; CATEGORIA');
+      return;
+    }
+
+    document.getElementById('textoImportacaoLote').value = '';
+    document.getElementById('boxImportarLote').classList.add('hidden');
+    alert(`✅ ${importados} produto(s) importado(s) para a loja!`);
+  };
+
+  window.salvarProduto = async function() {
+    const editId = document.getElementById('prodEditId').value.trim();
+    const codigo = document.getElementById('prodCodigo').value.trim();
+    const nome = document.getElementById('prodNome').value.trim();
+    const marca = document.getElementById('prodMarca').value || marcas[0] || 'Outros';
+    const preco = Math.max(0, toNum(document.getElementById('prodPreco').value, 0));
+    const estoque = Math.max(0, toInt(document.getElementById('prodEstoque').value, 0));
+    const categoria = document.getElementById('prodCat').value.trim();
+    const foto = document.getElementById('prodFoto').value.trim();
+
+    if (!codigo || !nome || preco <= 0) {
+      alert('Preencha Código, Nome e Preço do produto.');
+      return;
+    }
+
+    const id = editId || Date.now().toString();
+    await set(ref(db, `vitrine_lojas/${LOJA_ID}/produtos/${id}`), {
+      id, codigo, nome, marca, preco, estoque, categoria, foto
+    });
+
+    limparFormProduto();
+  };
+
+  window.limparFormProduto = function() {
+    document.getElementById('prodEditId').value = '';
+    document.getElementById('tituloFormProd').innerText = '➕ Cadastrar Mercadoria';
+    document.getElementById('prodCodigo').value = '';
+    document.getElementById('prodNome').value = '';
+    if (marcas.length > 0) document.getElementById('prodMarca').value = marcas[0];
+    document.getElementById('prodPreco').value = '';
+    document.getElementById('prodEstoque').value = '1';
+    document.getElementById('prodCat').value = '';
+    document.getElementById('prodFoto').value = '';
+  };
+
+  window.editarProduto = function(id) {
+    const p = produtos.find(x => x.id === id);
+    if (!p) return;
+    document.getElementById('prodEditId').value = p.id;
+    document.getElementById('tituloFormProd').innerText = '✏️ Editar Mercadoria';
+    document.getElementById('prodCodigo').value = p.codigo || '';
+    document.getElementById('prodNome').value = p.nome || '';
+    if (p.marca && !marcas.includes(p.marca)) {
+      marcas = [...marcas, p.marca];
+      renderSelectMarcasProduto();
+    }
+    document.getElementById('prodMarca').value = p.marca || marcas[0] || 'Outros';
+    document.getElementById('prodPreco').value = p.preco ?? '';
+    document.getElementById('prodEstoque').value = p.estoque ?? 0;
+    document.getElementById('prodCat').value = p.categoria || '';
+    document.getElementById('prodFoto').value = p.foto || '';
+    document.getElementById('tituloFormProd').scrollIntoView({ behavior: 'smooth' });
+  };
+
+  window.ajustarEstoque = async function(id, delta) {
+    const estRef = ref(db, `vitrine_lojas/${LOJA_ID}/produtos/${id}/estoque`);
+    await runTransaction(estRef, (atual) => Math.max(0, toInt(atual, 0) + delta));
+  };
+
+  window.excluirProduto = async function(id) {
+    if (confirm('Remover esta mercadoria da vitrine?')) {
+      await remove(ref(db, `vitrine_lojas/${LOJA_ID}/produtos/${id}`));
+    }
+  };
+
+  function renderEstoqueAdmin() {
+    const termo = (document.getElementById('buscaEstoqueAdmin').value || '').toLowerCase();
+    const lista = document.getElementById('listaEstoqueAdmin');
+    const rotuloCod = escapeHtml(config.rotuloCodigo || 'Cód');
+
+    const filtrados = produtos.filter(p =>
+      (p.codigo || '').toLowerCase().includes(termo) ||
+      (p.nome || '').toLowerCase().includes(termo) ||
+      (p.marca || '').toLowerCase().includes(termo)
+    );
+
+    if (filtrados.length === 0) {
+      lista.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">Nenhuma mercadoria cadastrada.</div>`;
+      return;
+    }
+
+    lista.innerHTML = filtrados.map(p => `
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+          <div>
+            <span class="brand-pill">${escapeHtml(p.marca || 'Outros')}</span>
+            <span style="color:#f472b6; font-weight:800; font-size:0.82rem; margin-left:4px;">${rotuloCod}: ${escapeHtml(p.codigo)}</span>
+            <div style="font-weight:700; font-size:1rem;">${escapeHtml(p.nome)}</div>
+            <div style="font-size:0.86rem; color:var(--muted);">${formatarMoeda(p.preco)} ${p.categoria ? `• ${escapeHtml(p.categoria)}` : ''}</div>
+          </div>
+          <div style="text-align:right;">
+            <span style="font-weight:800; font-size:1rem; color:${p.estoque > 0 ? 'var(--success)' : 'var(--danger)'};">
+              Est: ${toInt(p.estoque, 0)}
+            </span>
+          </div>
+        </div>
+        <div class="stock-controls">
+          <button class="btn btn-success btn-sm" onclick="ajustarEstoque('${escapeHtml(p.id)}', 1)">+1</button>
+          <button class="btn btn-success btn-sm" onclick="ajustarEstoque('${escapeHtml(p.id)}', 5)">+5</button>
+          <button class="btn btn-outline btn-sm" onclick="ajustarEstoque('${escapeHtml(p.id)}', -1)">-1</button>
+          <button class="btn btn-warning btn-sm" onclick="editarProduto('${escapeHtml(p.id)}')">✏️ Editar</button>
+          <button class="btn btn-outline btn-sm" style="color:var(--danger);" onclick="excluirProduto('${escapeHtml(p.id)}')">🗑️</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // ==========================================
+  // ADMIN: CLIENTES, CONFIGURAÇÕES, MULTI-LOJA E BACKUP
+  // ==========================================
+  function renderClientesAdmin() {
+    const termo = (document.getElementById('buscaClientesAdmin').value || '').toLowerCase();
+    const lista = document.getElementById('listaClientesAdmin');
+    const filtrados = clientes.filter(c =>
+      (c.nome || '').toLowerCase().includes(termo) ||
+      (c.telefone || '').includes(termo)
+    );
+
+    if (filtrados.length === 0) {
+      lista.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">Nenhuma cliente registrada ainda.</div>`;
+      return;
+    }
+
+    lista.innerHTML = filtrados.map(c => `
+      <div class="card">
+        <div style="font-weight:700;">👤 ${escapeHtml(c.nome)}</div>
+        <div style="font-size:0.86rem; color:var(--muted); margin-top:4px;">
+          📞 ${escapeHtml(c.telefone)}<br>
+          📍 ${escapeHtml(c.endereco)}
+          <br><a class="maps-link" href="${urlMaps(c.endereco)}" target="_blank">🗺️ Maps</a>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  window.salvarConfigLoja = async function() {
+    const novaCfg = {
+      nomeLoja: document.getElementById('cfgNomeLoja').value.trim() || '✨ Vitrine Online',
+      subtitulo: document.getElementById('cfgSubtitulo').value.trim(),
+      placeholderBusca: document.getElementById('cfgPlaceholderBusca').value.trim() || '🔍 Digite o CÓDIGO, marca ou nome...',
+      rotuloCodigo: document.getElementById('cfgRotuloCodigo').value.trim() || 'Cód',
+      iconePadrao: document.getElementById('cfgIconePadrao').value.trim() || '📦',
+      whatsapp: document.getElementById('cfgWhatsapp').value.trim(),
+      pix: document.getElementById('cfgPix').value.trim(),
+      senhaAdmin: document.getElementById('cfgSenha').value.trim() || '1234'
+    };
+
+    await set(ref(db, `vitrine_lojas/${LOJA_ID}/config`), novaCfg);
+    if (categoriasVitrine.length > 0) {
+      await set(ref(db, `vitrine_lojas/${LOJA_ID}/categoriasVitrine`), categoriasVitrine);
+    }
+    alert('✅ Vitrine e configurações da loja salvas!');
+  };
+
+  window.trocarLojaId = function() {
+    const digitado = (document.getElementById('cfgLojaIdInput').value || '')
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9_-]/g, '_');
+
+    if (!digitado) {
+      alert('Digite um ID válido para a loja (ex: loja_roupas_1).');
+      return;
+    }
+
+    if (digitado === LOJA_ID) {
+      alert('Este já é o ID da loja ativa.');
+      return;
+    }
+
+    if (confirm(`Trocar para a loja "${digitado}"? Cada loja tem seu próprio estoque, pedidos e clientes.`)) {
+      LOJA_ID = digitado;
+      localStorage.setItem('vitrine_loja_ativa_id', LOJA_ID);
+      assinarLojaFirebase();
+      mudarAbaAdmin('config');
+      alert(`✅ Loja alterada para "${LOJA_ID}".`);
+    }
+  };
+
+  window.excluirLojaAtual = async function() {
+    const confirmacao = prompt(
+      `ATENÇÃO: Isso apaga TODOS os produtos, pedidos, clientes e configurações da loja "${LOJA_ID}".\n\nDigite EXCLUIR para confirmar:`
+    );
+    if (confirmacao !== 'EXCLUIR') return;
+
+    try {
+      await remove(ref(db, `vitrine_lojas/${LOJA_ID}`));
+      localStorage.removeItem(`sacola_${LOJA_ID}`);
+      localStorage.removeItem(`cliente_${LOJA_ID}`);
+      sessionStorage.removeItem(`admin_${LOJA_ID}`);
+
+      LOJA_ID = 'loja_cosmeticos_1';
+      localStorage.setItem('vitrine_loja_ativa_id', LOJA_ID);
+      assinarLojaFirebase();
+      mostrarVitrine();
+      alert('🗑️ Loja excluída com sucesso.');
+    } catch (e) {
+      console.error(e);
+      alert('Erro ao excluir a loja no Firebase.');
+    }
+  };
+
+  window.exportarBackupJSON = function() {
+    const payload = {
+      lojaId: LOJA_ID,
+      exportadoEm: new Date().toISOString(),
+      config,
+      marcas,
+      categoriasVitrine,
+      produtos,
+      clientes
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `backup_${LOJA_ID}_${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  window.importarBackupJSON = async function(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    try {
+      const texto = await file.text();
+      const data = JSON.parse(texto);
+      if (!data || typeof data !== 'object') throw new Error('Arquivo inválido');
+
+      if (confirm('Restaurar produtos, categorias, marcas, clientes e configurações deste backup no banco da loja?')) {
+        if (data.config) {
+          await set(ref(db, `vitrine_lojas/${LOJA_ID}/config`), { ...config, ...data.config });
+        }
+        if (Array.isArray(data.marcas) && data.marcas.length > 0) {
+          await set(ref(db, `vitrine_lojas/${LOJA_ID}/marcas`), data.marcas);
+        }
+        if (Array.isArray(data.categoriasVitrine)) {
+          await set(ref(db, `vitrine_lojas/${LOJA_ID}/categoriasVitrine`), data.categoriasVitrine);
+        }
+        if (Array.isArray(data.produtos)) {
+          for (const p of data.produtos) {
+            if (p && p.id) {
+              await set(ref(db, `vitrine_lojas/${LOJA_ID}/produtos/${p.id}`), {
+                ...p,
+                preco: Math.max(0, toNum(p.preco, 0)),
+                estoque: Math.max(0, toInt(p.estoque, 0))
+              });
+            }
+          }
+        }
+        if (Array.isArray(data.clientes)) {
+          for (const c of data.clientes) {
+            if (c && c.id) {
+              await set(ref(db, `vitrine_lojas/${LOJA_ID}/clientes/${c.id}`), c);
+            }
+          }
+        }
+        alert('✅ Backup restaurado com sucesso!');
+      }
+    } catch (err) {
+      console.error(err);
+      alert('Não foi possível ler o arquivo de backup. Verifique se é um JSON válido.');
+    } finally {
+      event.target.value = '';
+    }
+  };
+
+  aplicarInterfaceLoja();
+  renderCategorias();
+  renderVitrine();
+  atualizarBarraSacola();
+  assinarLojaFirebase();
+</script>
+</body>
+</html>
